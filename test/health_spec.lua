@@ -1,3 +1,5 @@
+local t = require "test.testutil"
+require "test.setup"
 local config = require "markdown-tools.config"
 local health = require "markdown-tools.health"
 
@@ -25,20 +27,20 @@ local function has_report(reports, level, text)
     return false
 end
 
-describe("markdown-tools.health", function()
+t.describe("markdown-tools.health", function()
     local original_health
 
-    before_each(function()
+    t.before_each(function()
         original_health = vim.health
         config.resolve()
     end)
 
-    after_each(function()
+    t.after_each(function()
         vim.health = original_health
         config.resolve()
     end)
 
-    it("reports optional PDF executables without failing", function()
+    t.it("reports optional PDF executables without failing", function()
         local captured, reports = capture_health()
         vim.health = captured
         config.resolve {
@@ -48,17 +50,15 @@ describe("markdown-tools.health", function()
             },
         }
         health.check()
-        assert.is_true(has_report(reports, "start", "markdown-tools.nvim"))
-        assert.is_true(
-            has_report(reports, "warn", "PDF generation is unavailable")
-        )
+        t.eq(true, has_report(reports, "start", "markdown-tools.nvim"))
+        t.eq(true, has_report(reports, "warn", "PDF generation is unavailable"))
     end)
 
-    it("reports available configured executables", function()
+    t.it("reports available configured executables", function()
         local captured, reports = capture_health()
         vim.health = captured
         config.resolve { pdf = { pandoc = "true", typst = "true" } }
         health.check()
-        assert.is_true(has_report(reports, "ok", "true is executable"))
+        t.eq(true, has_report(reports, "ok", "true is executable"))
     end)
 end)

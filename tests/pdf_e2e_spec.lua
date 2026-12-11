@@ -1,11 +1,13 @@
-local M = {}
+local t = require "test.testutil"
+require "test.setup"
 
-function M.run()
+t.it("generates a real PDF with Pandoc and Typst", function()
     local root = vim.fn.getcwd()
     local test_work = vim.env.MARKDOWN_TOOLS_TEST_WORK
         or vim.fs.joinpath(root, ".test-work")
     local input = vim.fs.joinpath(test_work, "pdf", "sample.md")
     local output = vim.fs.joinpath(test_work, "pdf", "sample.pdf")
+    vim.fn.delete(output)
     vim.cmd.edit(vim.fn.fnameescape(input))
     vim.bo.filetype = "markdown"
     require("markdown-tools").setup()
@@ -31,6 +33,4 @@ function M.run()
     local header = vim.fn.readfile(output, "b", 1)[1] or ""
     assert(header:sub(1, 4) == "%PDF", "output is not a PDF")
     print("ok - generated " .. output)
-end
-
-return M
+end)

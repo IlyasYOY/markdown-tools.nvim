@@ -18,9 +18,10 @@ for name, suffix in pairs {
 end
 
 vim.g.maplocalleader = ","
-vim.opt.runtimepath:prepend(root())
+if not vim.tbl_contains(vim.opt.runtimepath:get(), root()) then
+    vim.opt.runtimepath:prepend(root())
+end
 vim.opt.shadafile = "NONE"
 vim.opt.swapfile = false
 vim.opt.undofile = false
-package.path = root "?.lua" .. ";" .. root "?/init.lua" .. ";" .. package.path
 vim.cmd.runtime "plugin/markdown-tools.lua"
