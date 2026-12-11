@@ -12,6 +12,9 @@
 NVIM_PRG ?= nvim
 TEST_FILE ?= test
 TEST_FILTER ?=
+# Local adaptation: keep runtime files in the caller's isolated test home.
+NVIM_LOG_FILE ?= $(abspath .deps/nvim.log)
+NVIM_TEST_XDG_ROOT ?= $(abspath .deps/xdg)
 # Git ref of the harness modules: should match $(NVIM_PRG).
 # Cached in .deps/ ("rm -rf .deps" to update).
 NVIM_TEST_VERSION ?= master
@@ -40,7 +43,7 @@ $(TEST_DEPS):
 # LUA_PATH: `exec_lua` requires test modules in the Nvim under test.
 .PHONY: test
 test: $(TEST_DEPS)
-	NVIM_LOG_FILE="$(abspath .deps/nvim.log)" LUA_PATH="$(abspath $(TEST_DEPS))/?.lua;;" \
-		"$(NVIM_PRG)" --clean -l "$(TEST_DEPS)/test/runner.lua" -X"$(abspath .deps/xdg)" -v \
+	NVIM_LOG_FILE="$(NVIM_LOG_FILE)" LUA_PATH="$(abspath $(TEST_DEPS))/?.lua;;" \
+		"$(NVIM_PRG)" --clean -l "$(TEST_DEPS)/test/runner.lua" -X"$(NVIM_TEST_XDG_ROOT)" -v \
 		--helper="$(TEST_DEPS)/test/functional/preload.lua" \
 		$(if $(TEST_FILTER),--filter="$(TEST_FILTER)") "$(TEST_FILE)"

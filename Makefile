@@ -73,10 +73,11 @@ $(NVIM_STAMP):
 endif
 
 test: $(TEST_NVIM_DEPS)
-	@mkdir -p "$(TEST_WORK)"
+	@mkdir -p "$(TEST_HOME)" "$(TEST_WORK)"
 	@test "$$($(TEST_NVIM) --version | head -n 1)" = "NVIM $(NVIM_TEST_VERSION)" || { echo 'Expected Neovim $(NVIM_TEST_VERSION); match the runner pin before testing'; exit 1; }
 	$(TEST_ENV) $(MAKE) -f mk/neovim-plugin-test.mk test \
 		NVIM_PRG="$$(command -v "$(TEST_NVIM)")" NVIM_TEST_VERSION="$(NVIM_TEST_VERSION)" \
+		NVIM_TEST_XDG_ROOT="$(abspath $(TEST_HOME))" \
 		TEST_FILE="$(TEST_FILE)" TEST_FILTER="$(TEST_FILTER)"
 
 test-verbose: test
