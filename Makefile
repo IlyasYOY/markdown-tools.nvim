@@ -3,14 +3,17 @@
 STYLUA ?= stylua
 LUACHECK ?= luacheck
 NVIM ?= nvim
-NVIM_VERSION ?=
+NVIM_VERSION ?= v0.13.0
 DEPDIR ?= .test-deps
 CURL ?= curl -fL --retry 5 --retry-delay 5 --retry-connrefused --create-dirs
 TEST_HOME ?= $(CURDIR)/.test-home
 TEST_WORK ?= $(CURDIR)/.test-work
 TEST_HELP_DIR := $(TEST_WORK)/help/doc
 TEST_ENV := MARKDOWN_TOOLS_TEST_HOME=$(TEST_HOME) MARKDOWN_TOOLS_TEST_WORK=$(TEST_WORK) XDG_CONFIG_HOME=$(TEST_HOME)/config XDG_DATA_HOME=$(TEST_HOME)/data XDG_CACHE_HOME=$(TEST_HOME)/cache XDG_STATE_HOME=$(TEST_HOME)/state NVIM_LOG_FILE=$(TEST_HOME)/nvim.log
-LUA_DIRS := lua plugin tests
+LUA_DIRS := lua plugin test tests
+TEST_FILE ?= test
+TEST_FILTER ?=
+NVIM_TEST_VERSION := v0.13.0
 DOC_FILE := doc/markdown-tools.txt
 
 ifeq ($(shell uname -s),Darwin)
@@ -45,7 +48,7 @@ help:
 		'  make              Show this help message (default).' \
 		'  make check        Run lint, tests, and Vim-help validation.' \
 		'  make test         Run the isolated Neovim test suite.' \
-		'  make test-verbose Run tests with verbose output.' \
+		'  make test-verbose Alias for the Neovim test suite.' \
 		'  make test-pdf-e2e Run a real Pandoc + Typst smoke test.' \
 		'  make format       Format Lua sources.' \
 		'  make format-check Check Lua formatting.' \
@@ -55,7 +58,7 @@ help:
 		'  make clean        Remove downloaded dependencies and test state.' \
 		'' \
 		'Variables:' \
-		'  NVIM_VERSION=v0.11.7  Test with a downloaded Neovim release.'
+		'  NVIM_VERSION=v0.13.0  Test with a downloaded Neovim release.'
 
 nvim: $(TEST_NVIM_DEPS)
 
@@ -70,19 +73,20 @@ $(NVIM_STAMP):
 endif
 
 test: $(TEST_NVIM_DEPS)
-	@mkdir -p $(TEST_HOME) $(TEST_WORK)
-	@$(TEST_ENV) $(TEST_NVIM) --headless --noplugin -i NONE -n -u tests/minimal_init.lua -c "lua require('tests.runner').run()" -c qa
+	@mkdir -p "$(TEST_WORK)"
+	@test "$$($(TEST_NVIM) --version | head -n 1)" = "NVIM $(NVIM_TEST_VERSION)" || { echo 'Expected Neovim $(NVIM_TEST_VERSION); match the runner pin before testing'; exit 1; }
+	$(TEST_ENV) $(MAKE) -f mk/neovim-plugin-test.mk test \
+		NVIM_PRG="$$(command -v "$(TEST_NVIM)")" NVIM_TEST_VERSION="$(NVIM_TEST_VERSION)" \
+		TEST_FILE="$(TEST_FILE)" TEST_FILTER="$(TEST_FILTER)"
 
-test-verbose: $(TEST_NVIM_DEPS)
-	@mkdir -p $(TEST_HOME) $(TEST_WORK)
-	@$(TEST_ENV) $(TEST_NVIM) --headless --noplugin -i NONE -n -u tests/minimal_init.lua -c "lua require('tests.runner').run({ verbose = true })" -c qa
+test-verbose: test
 
-test-pdf-e2e: $(TEST_NVIM_DEPS)
+test-pdf-e2e:
 	@command -v pandoc >/dev/null || { echo 'pandoc is required'; exit 1; }
 	@command -v typst >/dev/null || { echo 'typst is required'; exit 1; }
 	@mkdir -p $(TEST_HOME) $(TEST_WORK)/pdf
 	@cp tests/fixtures/pdf.md $(TEST_WORK)/pdf/sample.md
-	@$(TEST_ENV) $(TEST_NVIM) --headless --noplugin -i NONE -n -u tests/minimal_init.lua -c "lua require('tests.pdf_e2e').run()" -c qa
+	$(MAKE) test TEST_FILE=tests/pdf_e2e_spec.lua TEST_FILTER=
 
 format:
 	$(STYLUA) $(LUA_DIRS)
@@ -111,4 +115,4 @@ help-check: $(TEST_NVIM_DEPS)
 check: lint test help-check
 
 clean:
-	rm -rf $(DEPDIR) $(TEST_HOME) $(TEST_WORK)
+	rm -rf $(DEPDIR) $(TEST_HOME) $(TEST_WORK) .deps

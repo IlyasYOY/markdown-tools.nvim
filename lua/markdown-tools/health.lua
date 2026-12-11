@@ -8,7 +8,11 @@ end
 function M.check()
     local config = require("markdown-tools.config").get()
     vim.health.start "markdown-tools.nvim"
-    vim.health.ok("Neovim " .. tostring(vim.version()))
+    if vim.fn.has "nvim-0.13" == 1 then
+        vim.health.ok("Neovim " .. tostring(vim.version()))
+    else
+        vim.health.error "markdown-tools.nvim requires Neovim 0.13 or newer"
+    end
 
     for _, language in ipairs { "markdown", "markdown_inline" } do
         if parser_available(language) then

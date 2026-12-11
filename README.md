@@ -6,14 +6,14 @@ vault plugin, formatter, package manager, or personal paths.
 
 ## Requirements
 
-- Neovim 0.11 or newer
+- Neovim 0.13 or newer. For 0.11 or 0.12, use [the last compatible commit](https://github.com/IlyasYOY/markdown-tools.nvim/tree/53134aea3943b39ee4c8e581cbe2f610d4be406f).
 - `markdown` and `markdown_inline` Tree-sitter parsers are optional; the link
   wrapper has a built-in scanner fallback
 - Pandoc and Typst are required only by PDF generation
 
 ## Installation
 
-With Neovim 0.12 or newer, use the built-in `vim.pack`:
+With the built-in `vim.pack`:
 
 ```lua
 vim.pack.add {
@@ -26,9 +26,6 @@ Then call `setup()`:
 ```lua
 require("markdown-tools").setup()
 ```
-
-Neovim 0.11 users should install the plugin with lazy.nvim or another package
-manager.
 
 With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
@@ -204,14 +201,13 @@ See `:help markdown-tools` for the complete Vim help reference.
 
 ```bash
 make check
-make test NVIM_VERSION=v0.11.7
-make test NVIM_VERSION=v0.12.5
-make test NVIM_VERSION=nightly
+make test NVIM_VERSION=v0.13.0
+make test TEST_FILE=test/config_spec.lua
 make test-pdf-e2e
 ```
 
 The first command is the canonical formatting, Luacheck, help, and isolated
-Neovim test suite. The minimum-version target downloads Neovim when needed.
+Neovim test suite. Tests use the official harness pinned to the Neovim release under test.
 The PDF smoke test additionally requires real Pandoc and Typst executables.
 
 ## License

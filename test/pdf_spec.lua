@@ -1,3 +1,5 @@
+local t = require "test.testutil"
+require "test.setup"
 local pdf = require "markdown-tools.pdf"
 
 local function config(overrides)
@@ -12,10 +14,10 @@ local function config(overrides)
     }, overrides or {})
 end
 
-describe("markdown-tools.pdf", function()
+t.describe("markdown-tools.pdf", function()
     local bufnr
 
-    before_each(function()
+    t.before_each(function()
         bufnr = vim.api.nvim_create_buf(false, true)
         vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "# Document" })
         vim.api.nvim_buf_set_name(
@@ -24,21 +26,21 @@ describe("markdown-tools.pdf", function()
         )
     end)
 
-    after_each(function()
+    t.after_each(function()
         if vim.api.nvim_buf_is_valid(bufnr) then
             vim.api.nvim_buf_delete(bufnr, { force = true })
         end
     end)
 
-    it("requires a named buffer", function()
+    t.it("requires a named buffer", function()
         local unnamed = vim.api.nvim_create_buf(false, true)
         local handle, err = pdf.generate({ bufnr = unnamed }, config())
         vim.api.nvim_buf_delete(unnamed, { force = true })
-        assert.is_nil(handle)
-        assert.truthy(err:find("without a file path", 1, true))
+        t.eq(nil, handle)
+        t.ok((err:find("without a file path", 1, true)))
     end)
 
-    it("reports invalid hook results before spawning", function()
+    t.it("reports invalid hook results before spawning", function()
         local handle, err = pdf.generate(
             { bufnr = bufnr },
             config {
@@ -47,8 +49,8 @@ describe("markdown-tools.pdf", function()
                 end,
             }
         )
-        assert.is_nil(handle)
-        assert.truthy(err:find("non-empty string", 1, true))
+        t.eq(nil, handle)
+        t.ok((err:find("non-empty string", 1, true)))
 
         handle, err = pdf.generate(
             { bufnr = bufnr },
@@ -58,7 +60,7 @@ describe("markdown-tools.pdf", function()
                 end,
             }
         )
-        assert.is_nil(handle)
-        assert.truthy(err:find("must return a string", 1, true))
+        t.eq(nil, handle)
+        t.ok((err:find("must return a string", 1, true)))
     end)
 end)

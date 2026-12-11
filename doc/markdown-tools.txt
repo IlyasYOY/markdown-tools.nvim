@@ -14,7 +14,7 @@ CONTENTS                                                   *markdown-tools*
 ==============================================================================
 1. Requirements                              *markdown-tools-requirements*
 
-Neovim 0.11 or newer is required. The `markdown` and `markdown_inline`
+Neovim 0.13 or newer is required. The `markdown` and `markdown_inline`
 Tree-sitter parsers are optional. Pandoc and Typst are needed only when PDF
 generation is invoked. No vault plugin, formatter, Mason package, or external
 Neovim plugin is required.
